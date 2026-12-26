@@ -39,10 +39,8 @@
   }
 
   track('PageView');
+  track('Subscribe'); // every visit; sent now so it has the full delay before the redirect
   setTimeout(function () {
-    var sent = false;
-    try { sent = localStorage.getItem('subscribed_' + PIXEL); localStorage.setItem('subscribed_' + PIXEL, '1'); } catch (e) {}
-    if (!sent) track('Subscribe'); // once per browser
     location.replace(DEST); // replace: the Back button skips this blank page
   }, DELAY);
 })();
