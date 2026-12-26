@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram</title>
+<script>
+(function () {
+  var DEST = 'https://t.me/+Hi7usMJZMQw1MGU9', DELAY = 100;
+  var PIXEL = '1330929749214787', PIXEL_URL = 'https://www.facebook.com/tr/';
+
+  function cookie(n) {
+    var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)');
+    return m ? m[1] : '';
+  }
+  function save(n, v) {
+    document.cookie = n + '=' + v + '; path=/; max-age=7776000; SameSite=Lax';
+  }
+
+  // Same cookie formats the Meta pixel uses, so events match back to the ad click.
+  var fbp = cookie('_fbp');
+  if (!fbp) save('_fbp', fbp = 'fb.1.' + Date.now() + '.' + Math.floor(1e9 + Math.random() * 9e9));
+  var fbc = cookie('_fbc');
+  var clid = new URLSearchParams(location.search).get('fbclid');
+  if (clid && fbc.split('.').slice(3).join('.') !== clid) save('_fbc', fbc = 'fb.1.' + Date.now() + '.' + clid);
+
+  // Calls the pixel directly instead of loading fbevents.js, which is too slow for a 0.1s redirect.
+  // keepalive lets the request finish after the visitor has left the page.
+  function track(name) {
+    var q = new URLSearchParams({
+      id: PIXEL, ev: name, dl: location.href, rl: document.referrer, ts: Date.now(),
+      eid: name + '.' + Date.now() + '.' + Math.random().toString(36).slice(2), fbp: fbp
+    });
+    if (fbc) q.set('fbc', fbc);
+    var url = PIXEL_URL + '?' + q;
+    try {
+      fetch(url, { mode: 'no-cors', credentials: 'include', keepalive: true }).catch(function () {});
+    } catch (e) { new Image().src = url; }
+  }
+
+  track('PageView');
+  setTimeout(function () {
+    var sent = false;
+    try { sent = localStorage.getItem('subscribed_' + PIXEL); localStorage.setItem('subscribed_' + PIXEL, '1'); } catch (e) {}
+    if (!sent) track('Subscribe'); // once per browser
+    location.replace(DEST); // replace: the Back button skips this blank page
+  }, DELAY);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://t.me/+Hi7usMJZMQw1MGU9"></noscript>
+</head>
+<body></body>
+</html>
